@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Job Tracker Pro</title>
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+  </head>
+  <body class="dark-theme">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-glass fixed-top">
+      <div class="container-fluid px-5">
+        <a class="navbar-brand fw-bold" href="#"
+          ><i class="bi bi-briefcase-fill me-2"></i>Job<span
+            class="text-primary-gradient"
+            >Tracker</span
+          >.ai</a
+        >
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a
+                class="nav-link active"
+                href="#"
+                onclick="showSection('dashboard')"
+                >Dashboard</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" onclick="showSection('analyzer')"
+                >Resume Analyzer</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" onclick="showSection('matcher')"
+                >Job Matcher</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" onclick="showSection('mocktest')"
+                >Mock Test</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container mt-5 pt-5 content-wrapper">
+      <!-- SECTION: DASHBOARD -->
+      <div id="dashboard" class="section-view fade-in">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h2 class="fw-bold">My Applications</h2>
+          <button
+            class="btn btn-primary btn-glow"
+            data-bs-toggle="modal"
+            data-bs-target="#addJobModal"
+          >
+            <i class="bi bi-plus-lg"></i> Add Job
+          </button>
+        </div>
+
+        <div class="row" id="job-list">
+          <!-- Javascript will inject jobs here -->
+          <div class="col-12 text-center text-muted py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2">Loading your applications...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION: RESUME ANALYZER -->
+      <div id="analyzer" class="section-view d-none fade-in">
+        <div class="row justify-content-center">
+          <div class="col-md-8">
+            <div class="card glass-card p-5 text-center">
+              <h2 class="mb-4">Resume AI Scorer</h2>
+              <div class="upload-area p-5 border-dashed mb-4" id="drop-zone">
+                <i class="bi bi-cloud-arrow-up display-4 text-primary"></i>
+                <p class="mt-3">
+                  Drag & Drop your resume (TXT) here or click to browse
+                </p>
+                <input
+                  type="file"
+                  id="resumeInput"
+                  class="d-none"
+                  accept=".txt,.pdf"
+                />
+                <button
+                  class="btn btn-outline-light mt-2"
+                  onclick="document.getElementById('resumeInput').click()"
+                >
+                  Select File
+                </button>
+              </div>
+              <button
+                class="btn btn-success btn-lg w-100"
+                onclick="analyzeResume()"
+              >
+                Analyze Now
+              </button>
+            </div>
+
+            <div id="analysis-result" class="mt-4 d-none">
+              <!-- Results injected here -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION: JOB MATCHER -->
+      <div id="matcher" class="section-view d-none fade-in">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="card glass-card p-4">
+              <h4>1. Your Resume</h4>
+              <textarea
+                id="matcherResume"
+                class="form-control bg-dark text-light mb-3"
+                rows="10"
+                placeholder="Paste resume text here..."
+              ></textarea>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card glass-card p-4">
+              <h4>2. Job Description</h4>
+              <textarea
+                id="matcherJob"
+                class="form-control bg-dark text-light mb-3"
+                rows="10"
+                placeholder="Paste job description here..."
+              ></textarea>
+            </div>
+          </div>
+          <div class="col-12 mt-4 text-center">
+            <button class="btn btn-primary btn-lg" onclick="matchJob()">
+              Check Match
+            </button>
+          </div>
+        </div>
+        <div id="match-result" class="mt-4"></div>
+      </div>
+
+      <!-- SECTION: MOCK TEST -->
+      <div id="mocktest" class="section-view d-none fade-in">
+        <div class="text-center mb-5">
+          <h2>AI Mock Interview</h2>
+          <p class="text-muted">
+            Enter a Job Description to generate tailored questions.
+          </p>
+        </div>
+
+        <div class="row justify-content-center" id="test-setup">
+          <div class="col-md-8">
+            <div class="card glass-card p-4">
+              <textarea
+                id="testJobDesc"
+                class="form-control bg-dark text-light mb-3"
+                rows="6"
+                placeholder="Paste Job Description..."
+              ></textarea>
+              <button
+                class="btn btn-warning w-100 fw-bold"
+                onclick="startMockTest()"
+              >
+                Generate Test
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="test-interface" class="d-none">
+          <!-- Question Cards Injected Here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Job Modal -->
+    <div class="modal fade" id="addJobModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card">
+          <div class="modal-header">
+            <h5 class="modal-title">Track New Application</h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <input
+              type="text"
+              id="jobCompany"
+              class="form-control mb-3"
+              placeholder="Company Name"
+            />
+            <input
+              type="text"
+              id="jobRole"
+              class="form-control mb-3"
+              placeholder="Job Role"
+            />
+            <select id="jobStatus" class="form-select mb-3">
+              <option value="Applied">Applied</option>
+              <option value="Interviewing">Interviewing</option>
+              <option value="Offer">Offer</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-primary w-100"
+              onclick="addJob()"
+            >
+              Save Job
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
